@@ -52,6 +52,8 @@ int main(int args, char** argv) {
             running = false;
         }
 
+        game_core();
+
         graphics_render();
 
         SDL_Delay(16); // 60 FPS

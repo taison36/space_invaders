@@ -68,18 +68,30 @@ void graphics_draw_background() {
 }
 
 void graphics_draw_player() {
-    SDL_Rect dst = game_get_main_player_coordinates();
-    dst.w = MAIN_PLAYER_WIDTH;
-    dst.h = MAIN_PLAYER_HEIGHT;
-
+    const Coordinates coordinates = game_get_main_player_coordinates();
+    const SDL_Rect dst = {coordinates.x, coordinates.y, MAIN_PLAYER_WIDTH, MAIN_PLAYER_HEIGHT};
 
     SDL_RenderCopy( g_renderer, textures->main_player, NULL, &dst );
+}
+
+void graphics_draw_bullets() {
+    const Bullet_array *bullet_array = game_get_bullet_array();
+    SDL_SetRenderDrawColor(g_renderer, 100,100,100,255);
+
+    for (u32 i = 0; i<bullet_array->quantity; i++) {
+        if (bullet_array->bullets[i].coordinates.y < WINDOW_HEIGHT) {
+            SDL_RenderDrawLine(g_renderer, bullet_array->bullets[i].coordinates.x, bullet_array->bullets[i].coordinates.y,
+                bullet_array->bullets[i].coordinates.x , bullet_array->bullets[i].coordinates.y + BULLET_LENGTH);
+        }
+    }
 }
 
 void graphics_render() {
     graphics_draw_background();
 
     graphics_draw_player();
+
+    graphics_draw_bullets();
 
     SDL_RenderPresent(g_renderer);
 }

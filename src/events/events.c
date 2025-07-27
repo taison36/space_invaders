@@ -1,5 +1,7 @@
 #include "events.h"
 
+#include "../game/game.h"
+
 enum KeyPressSurfaces
 {
     KEY_PRESS_SURFACE_DEFAULT,
@@ -13,7 +15,7 @@ enum KeyPressSurfaces
 bool event_loop() {
     SDL_Event event;
 
-    if( SDL_PollEvent( &event ) != 0 ) {
+    while (SDL_PollEvent( &event ) != 0) {
 
         if (event.type == SDL_QUIT) {
             return 0;
@@ -21,13 +23,22 @@ bool event_loop() {
 
         if (event.type == SDL_KEYDOWN){
             switch (event.key.keysym.sym) {
-                case SDLK_UP:
-                    break;
-                case SDLK_DOWN:
-                    break;
                 case SDLK_LEFT:
+                    game_main_player_start_move_left();
                     break;
                 case SDLK_RIGHT:
+                    game_main_player_start_move_right();
+                    break;
+                default:
+                    break;
+            }
+        }else if (event.type == SDL_KEYUP) {
+            switch (event.key.keysym.sym) {
+                case SDLK_LEFT:
+                    game_main_player_stop_move_left();
+                    break;
+                case SDLK_RIGHT:
+                    game_main_player_stop_move_right();
                     break;
                 default:
                     break;

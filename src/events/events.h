@@ -5,7 +5,7 @@
 #ifndef EVENTS_H
 #define EVENTS_H
 
-#include "defs.h"
+#include "../settings/defs.h"
 
 bool event_loop();
 #endif //EVENTS_H

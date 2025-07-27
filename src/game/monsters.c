@@ -1,0 +1,81 @@
+#include "monsters.h"
+
+Monsters_array *monsters_green_array = NULL;
+Monsters_alive *monsters_green_alive = NULL;
+Monsters_dying *monsters_green_dying = NULL;
+
+void monsters_green_generate() {
+    assert(monsters_green_alive->quantity == 0); // generate new monsters only when all dead
+    assert(monsters_green_array->capacity > MONSTERS_AMOUNT_ON_LINE); // the amount of the monsters on the line is not changed during the game, so capacity must be always greater
+
+    for (i32 i = 0; i < MONSTERS_AMOUNT_ON_LINE; i++) {
+        monsters_green_array->monsters[i].coordinates.x = MONSTERS_Y_PADDING / 2 + i * (MONSTERS_WIDTH + MONSTERS_Y_PADDING);
+        monsters_green_array->monsters[i].hp = 100;
+        monsters_green_alive->indexes[monsters_green_alive->quantity++] = i;
+    }
+}
+
+bool monsters_green_init() {
+    monsters_green_array = malloc(sizeof(Monsters_array));
+    if (monsters_green_array == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_array\n");
+        return false;
+    }
+
+    monsters_green_array->capacity = 15;
+    monsters_green_array->monsters = malloc(sizeof(Monster) * monsters_green_array->capacity);
+    if (monsters_green_array->monsters == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_array->monsters\n");
+        return false;
+    }
+
+    for (int i = 0; i < monsters_green_array->capacity; i++) {
+        monsters_green_array->monsters[i].coordinates.x = 0;
+        monsters_green_array->monsters[i].coordinates.y = MONSTERS_GREEN_Y;
+        monsters_green_array->monsters[i].hp = 0;
+    }
+
+    monsters_green_alive = malloc(sizeof(Monsters_alive));
+    if (monsters_green_alive == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_alive\n");
+        return false;
+    }
+
+    monsters_green_alive->capacity = 15;
+    monsters_green_alive->quantity = 0;
+    monsters_green_alive->indexes= malloc(sizeof(u16) * monsters_green_alive->capacity);
+    if (monsters_green_alive->indexes == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_green_alive->indexes\n");
+        return false;
+    }
+
+
+    monsters_green_dying->capacity = 15;
+    monsters_green_dying->quantity = 0;
+    monsters_green_dying->indexes= malloc(sizeof(u16) * monsters_green_dying->capacity);
+    if (monsters_green_dying->indexes == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_green_dying->indexes\n");
+        return false;
+    }
+    monsters_green_dying->animation_frames = malloc(sizeof(u16) * monsters_green_dying->capacity);
+    if (monsters_green_dying->animation_frames == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_green_dying->animation_frames\n");
+        return false;
+    }
+
+    monsters_green_generate();
+
+    return true;
+}
+
+bool monsters_init() {
+    monsters_green_init();
+}
+
+const Monsters_array* monsters_get_monsters_green_array() {
+    return monsters_green_array;
+}
+
+const Monsters_alive* monsters_get_monsters_green_alive() {
+    return monsters_green_alive;
+}

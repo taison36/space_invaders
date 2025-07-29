@@ -5,7 +5,6 @@
 
 bool game_handle_bullets();
 void game_main_player_update();
-void game_check_bullets_collision();
 
 bool game_update() {
     bool success = true;
@@ -16,13 +15,8 @@ bool game_update() {
 
     game_main_player_update();
 
-    game_check_bullets_collision();
 
     return success;
-}
-
-void game_check_bullets_collision() {
-
 }
 
 bool game_handle_bullets() {
@@ -33,7 +27,7 @@ bool game_handle_bullets() {
         success = false;
     }
 
-    bullets_move_all();
+    bullets_movement_and_collision_check(monsters_get_monsters_green_array(), monsters_get_monsters_green_alive(), monsters_get_monsters_green_dying());
 
     return success;
 }
@@ -91,4 +85,14 @@ const Monsters_array* game_get_monsters_green_array() {
 
 const Monsters_alive* game_get_monsters_green_alive() {
     return monsters_get_monsters_green_alive();
+}
+
+const Monsters_dying *game_get_monsters_green_dying() {
+    return monsters_get_monsters_green_dying();
+}
+
+void game_close() {
+    bullets_close();
+    monsters_close();
+    main_player_close();
 }

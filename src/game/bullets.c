@@ -9,11 +9,33 @@ const u32 BULLET_CREATION_INTERVAL = 300;
 const u8 BULLET_PIXEL_MOVE_STEP = 6;
 const u8 BULLET_LENGTH = 4;
 
-void bullets_move_all(void) {
+i32 bullets_check_collision(const Bullet bullet, const Monsters_array *monsters_array, const Monsters_alive *monsters_alive) {
+    for (i32 i = 0; i < monsters_alive->quantity; i++) {
+        const Monster *monster = &monsters_array->monsters[monsters_alive->indexes[i]];
+
+        bool is_hit =
+            bullet.coordinates.x >= monster->coordinates.x &&
+            bullet.coordinates.x <= monster->coordinates.x + MONSTERS_WIDTH &&
+            bullet.coordinates.y >= monster->coordinates.y &&
+            bullet.coordinates.y <= monster->coordinates.y + MONSTERS_HEIGHT;
+
+        if (is_hit) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void bullets_movement_and_collision_check(const Monsters_array *monsters_array,const Monsters_alive *monsters_alive, const Monsters_dying *monsters_dying){
     const u32 cur_time = SDL_GetTicks();
     if ( cur_time - last_time_moved_bullets > BULLET_TIME_MOVE_INTERVAL) {
+        i32 hit = -1;
         for (u32 i = 0; i < bullet_array->quantity; i++) {
             bullet_array->bullets[i].coordinates.y -= BULLET_PIXEL_MOVE_STEP;
+            if ((hit = bullets_check_collision(bullet_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
+                // call monster api
+                monsters_kill_green_monster(hit);
+            }
         }
         last_time_moved_bullets = cur_time;
     }
@@ -55,7 +77,7 @@ bool bullets_create_new(const Coordinates main_player_coordinates) {
 
     if (current_time - last_time_created_bullet >= BULLET_CREATION_INTERVAL) {
         const u32 quantity_new_bullets = (current_time - last_time_created_bullet) / BULLET_CREATION_INTERVAL;
-        if (!bullets_array_add(main_player_coordinates.x, main_player_coordinates.y, quantity_new_bullets)) {
+        if (!bullets_array_add((i32) main_player_coordinates.x, (i32) main_player_coordinates.y, quantity_new_bullets)) {
             success = false;
         }
         last_time_created_bullet = current_time;
@@ -69,19 +91,33 @@ const Bullet_array * bullets_get_bullet_array() {
 }
 
 bool bullets_init() {
-    bool success = true;
-
     bullet_array = malloc(sizeof(Bullet_array));
+    if (bullet_array == NULL) {
+        fprintf(stderr, "ERROR: could not malloc bullet_array\n");
+        return false;
+    }
+
     bullet_array->quantity = 0;
     bullet_array->capacity = 20;
     bullet_array->bullets = malloc(sizeof(Bullet) * bullet_array->capacity);
-    if (bullet_array == NULL || bullet_array->bullets == NULL) {
-        fprintf(stderr, "ERROR: could not do malloc on bullet_array, bullets");
-        success = false;
+    if (bullet_array->bullets == NULL) {
+        fprintf(stderr, "ERROR: could not malloc bullet_array->bullets\n");
+        free(bullet_array);
+        bullet_array = NULL;
+        return false;
     }
 
     last_time_created_bullet = SDL_GetTicks();
     last_time_moved_bullets = SDL_GetTicks();
 
-    return success;
+    return true;
+}
+
+void bullets_close() {
+    if (bullet_array != NULL) {
+        if (bullet_array->bullets != NULL) {
+            free(bullet_array->bullets);
+        }
+        free(bullet_array);
+    }
 }

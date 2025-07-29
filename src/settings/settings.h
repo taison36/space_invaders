@@ -32,6 +32,6 @@
 
 #define SOURCE_PATH_GREEN_MONSTER "../resources/monsters/enemy_green.png"
 
-#define SOURCE_PATH_EXPLOSION_PACKAGE "../resources/explosion"
+
 
 #endif //WINDOW_SETTINGS_H

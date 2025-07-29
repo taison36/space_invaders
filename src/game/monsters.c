@@ -50,6 +50,7 @@ bool monsters_green_init() {
     }
 
 
+    monsters_green_dying= malloc(sizeof(Monsters_dying));
     monsters_green_dying->capacity = 15;
     monsters_green_dying->quantity = 0;
     monsters_green_dying->indexes= malloc(sizeof(u16) * monsters_green_dying->capacity);
@@ -68,8 +69,14 @@ bool monsters_green_init() {
     return true;
 }
 
+void monsters_kill_green_monster(const u16 monster_alive_index) {
+    monsters_green_dying->indexes[monsters_green_dying->quantity++] = monsters_green_alive->indexes[monster_alive_index];
+    monsters_green_alive->indexes[monster_alive_index] = monsters_green_alive->indexes[monsters_green_alive->quantity-1];
+    monsters_green_alive->quantity--;
+}
+
 bool monsters_init() {
-    monsters_green_init();
+    return monsters_green_init();
 }
 
 const Monsters_array* monsters_get_monsters_green_array() {
@@ -78,4 +85,18 @@ const Monsters_array* monsters_get_monsters_green_array() {
 
 const Monsters_alive* monsters_get_monsters_green_alive() {
     return monsters_green_alive;
+}
+
+const Monsters_dying* monsters_get_monsters_green_dying(void) {
+   return monsters_green_dying;
+}
+
+void monsters_close() {
+    free(monsters_green_alive->indexes);
+    free(monsters_green_dying->indexes);
+    free(monsters_green_dying->animation_frames);
+    free(monsters_green_array->monsters);
+    free(monsters_green_alive);
+    free(monsters_green_dying);
+    free(monsters_green_array);
 }

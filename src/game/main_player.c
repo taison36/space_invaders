@@ -126,3 +126,7 @@ void main_player_stop_move_right() {
 Coordinates main_player_get_coordinates() {
     return main_player->coordinates;
 }
+
+void main_player_close() {
+    free(main_player);
+}

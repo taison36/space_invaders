@@ -23,6 +23,8 @@ bool event_loop() {
 
         if (event.type == SDL_KEYDOWN){
             switch (event.key.keysym.sym) {
+                case SDLK_q:
+                    return 0;
                 case SDLK_LEFT:
                     game_main_player_start_move_left();
                     break;

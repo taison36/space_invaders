@@ -14,4 +14,5 @@ Coordinates main_player_get_coordinates();
 void main_player_stop_move_left();
 void main_player_stop_move_right();
 void main_player_loop();
+void main_player_close();
 #endif //MAIN_PLAYER_H

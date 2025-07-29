@@ -1,18 +1,41 @@
 #include "graphics.h"
 
+#include <complex.h>
+
+#include "dirent.h"
+#include <sys/stat.h>
+
 #include "../game/game.h"
 
-typedef struct Textures{
+typedef struct Entity_textures{
     SDL_Texture* main_player;
     SDL_Texture* monster_green;
     SDL_Texture* monster_red;
     SDL_Texture* monster_yellow;
-} Textures;
+} Entity_textures;
 
+typedef struct Explosion_textures {
+    SDL_Texture** textures;
+    u16 quantity;
+}Explosion_textures;
+
+const char* g_explosion_textures[] = {
+    "../resources/explosion/Explosion_1.png",
+    "../resources/explosion/Explosion_2.png",
+    "../resources/explosion/Explosion_3.png",
+    "../resources/explosion/Explosion_4.png",
+    "../resources/explosion/Explosion_5.png",
+    "../resources/explosion/Explosion_6.png",
+    "../resources/explosion/Explosion_7.png",
+    "../resources/explosion/Explosion_8.png",
+    "../resources/explosion/Explosion_9.png",
+    "../resources/explosion/Explosion_10.png"
+};
 
 SDL_Window *g_window = NULL;
 SDL_Renderer *g_renderer = NULL;
-Textures * textures;
+Entity_textures * entity_textures;
+Explosion_textures *explosion_textures;
 
 void graphics_draw_background(void);
 void graphics_draw_player(void);
@@ -31,53 +54,148 @@ void graphics_render() {
     SDL_RenderPresent(g_renderer);
 }
 
-void graphics_draw_monsters_green() {
-   const Monsters_array *monsters_green_array = game_get_monsters_green_array();
-   const Monsters_alive *monsters_green_alive = game_get_monsters_green_alive();
+void graphics_draw_alive_monsters_green() {
+    const Monsters_array *monsters_green_array = game_get_monsters_green_array();
+    const Monsters_alive *monsters_green_alive = game_get_monsters_green_alive();
 
     for (u16 i = 0; i < monsters_green_alive->quantity; i++) {
-        const SDL_Rect dst = {monsters_green_array->monsters[monsters_green_alive->indexes[i]].coordinates.x, monsters_green_array->monsters[monsters_green_alive->indexes[i]].coordinates.y,
+        const SDL_Rect dst = {(i32) monsters_green_array->monsters[monsters_green_alive->indexes[i]].coordinates.x, (i32) monsters_green_array->monsters[monsters_green_alive->indexes[i]].coordinates.y,
             MONSTERS_WIDTH, MONSTERS_HEIGHT};
-        SDL_RenderCopy(g_renderer, textures->monster_green, NULL, &dst);
+        SDL_RenderCopy(g_renderer, entity_textures->monster_green, NULL, &dst);
     }
 }
 
+void graphics_draw_dying_monsters_green() {
+    const Monsters_array *monsters_green_array = game_get_monsters_green_array();
+    const Monsters_dying *monsters_green_dying = game_get_monsters_green_dying();
+
+}
+
+void graphics_draw_monsters_green() {
+    graphics_draw_alive_monsters_green();
+    graphics_draw_dying_monsters_green();
+}
+
+bool graphics_load_explosion_textures(){
+    explosion_textures = malloc(sizeof(Explosion_textures));
+    if (explosion_textures == NULL) {
+        fprintf(stderr, "ERROR: couldn't allocate memory to explosion_textures");
+        goto error;
+    }
+
+    explosion_textures->quantity = 10;
+    explosion_textures->textures = malloc(sizeof(SDL_Texture*) * 10);
+    for (i32 i = 0; i < explosion_textures->quantity; i++) {
+        SDL_Surface *temp_surface_expl = IMG_Load(g_explosion_textures[i]);
+        if (temp_surface_expl == NULL) {
+            fprintf(stderr, "ERROR: couldn't open %s to read as a file, %s", g_explosion_textures[i], IMG_GetError());
+            goto error;
+        }
+
+        explosion_textures->textures[i] = SDL_CreateTextureFromSurface(g_renderer, temp_surface_expl);
+        if (explosion_textures->textures[i] == NULL ) {
+            SDL_FreeSurface(temp_surface_expl);
+            fprintf(stderr, "ERROR: couldn't create texture from explosion surface, %s", IMG_GetError());
+            goto error;
+        }
+        SDL_free(temp_surface_expl);
+    }
+
+    return true;
+
+    error:
+        if (explosion_textures != NULL ) {
+            if (explosion_textures->textures != NULL) {
+                for (i32 i = 0; i < explosion_textures->quantity; i++) {
+                    if (explosion_textures->textures[i] == NULL ) {
+                        SDL_DestroyTexture(explosion_textures->textures[i]);
+                    }
+                }
+                free(explosion_textures->textures);
+            }
+            free(explosion_textures);
+        }
+        fprintf(stderr, "ERROR: error on graphics_explosion_textures allocation");
+        return false;
+}
+
 bool graphics_create_textures() {
-    bool success = true;
-    textures = malloc(sizeof(Textures));
-    if (textures == NULL) {
-        fprintf(stderr, "ERROR: couldn't allocate memory to textures");
-        success = false;
+    entity_textures = malloc(sizeof(Entity_textures));
+    if (entity_textures == NULL) {
+        fprintf(stderr, "ERROR: couldn't allocate memory to entity_textures\n");
+        goto error;
     }
 
     SDL_Surface *temp_surface_player = IMG_Load(SOURCE_PATH_PLAYER);
     if (temp_surface_player == NULL) {
-        fprintf(stderr, "ERROR: couldn't open SOURCE_PATH_PLAYER to read as a file, %s", IMG_GetError());
-        success = false;
+        fprintf(stderr, "ERROR: couldn't open SOURCE_PATH_PLAYER, %s\n", IMG_GetError());
+        goto error;
     }
-    textures->main_player = SDL_CreateTextureFromSurface(g_renderer, temp_surface_player);
-    if (textures->main_player == NULL ) {
-        fprintf(stderr, "ERROR: couldn't create texture from surface player, %s", IMG_GetError());
-        success = false;
+
+    entity_textures->main_player = SDL_CreateTextureFromSurface(g_renderer, temp_surface_player);
+    SDL_FreeSurface(temp_surface_player);
+    if (entity_textures->main_player == NULL) {
+        fprintf(stderr, "ERROR: couldn't create texture from player surface, %s\n", IMG_GetError());
+        goto error;
     }
-    SDL_free(temp_surface_player);
 
     SDL_Surface *temp_surface_monster_green = IMG_Load(SOURCE_PATH_GREEN_MONSTER);
     if (temp_surface_monster_green == NULL) {
-        fprintf(stderr, "ERROR: couldn't open SOURCE_PATH_GREEN_MONSTER to read as a file, %s", IMG_GetError());
-        success = false;
+        fprintf(stderr, "ERROR: couldn't open SOURCE_PATH_GREEN_MONSTER, %s\n", IMG_GetError());
+        goto error;
     }
-    textures->monster_green= SDL_CreateTextureFromSurface(g_renderer, temp_surface_monster_green);
-    if (textures->monster_green == NULL ) {
-        fprintf(stderr, "ERROR: couldn't create texture from surface green monster, %s", IMG_GetError());
-        success = false;
-    }
-    SDL_free(temp_surface_monster_green);
 
-    return success;
+    entity_textures->monster_green = SDL_CreateTextureFromSurface(g_renderer, temp_surface_monster_green);
+    SDL_FreeSurface(temp_surface_monster_green);
+    if (entity_textures->monster_green == NULL) {
+        fprintf(stderr, "ERROR: couldn't create texture from green monster surface, %s\n", IMG_GetError());
+        goto error;
+    }
+
+    return true;
+
+    error:
+        if (entity_textures != NULL) {
+            if (entity_textures->main_player != NULL) {
+                SDL_DestroyTexture(entity_textures->main_player);
+            }
+            if (entity_textures->monster_green != NULL) {
+                SDL_DestroyTexture(entity_textures->monster_green);
+            }
+            free(entity_textures);
+            entity_textures = NULL;
+        }
+    return false;
+}
+
+void graphics_free_textures() {
+    if (entity_textures != NULL) {
+        if (entity_textures->main_player != NULL) {
+            SDL_DestroyTexture(entity_textures->main_player);
+        }
+        if (entity_textures->monster_green != NULL) {
+            SDL_DestroyTexture(entity_textures->monster_green);
+        }
+        free(entity_textures);
+        entity_textures = NULL;
+    }
+
+    if (explosion_textures != NULL) {
+        if (explosion_textures->textures != NULL) {
+            for (i32 i = 0; i < explosion_textures->quantity; i++) {
+                if (explosion_textures->textures[i] != NULL) {
+                    SDL_DestroyTexture(explosion_textures->textures[i]);
+                }
+            }
+            free(explosion_textures->textures);
+        }
+        free(explosion_textures);
+        explosion_textures = NULL;
+    }
 }
 
 void graphics_close() {
+    graphics_free_textures();
     SDL_DestroyWindow(g_window);
     SDL_DestroyRenderer(g_renderer);
     g_window = NULL;
@@ -100,6 +218,10 @@ bool graphics_init() {
        success = false;
     }
 
+    if (!graphics_load_explosion_textures()) {
+        success = false;
+    }
+
     return success;
 }
 
@@ -112,7 +234,7 @@ void graphics_draw_player() {
     const Coordinates coordinates = game_get_main_player_coordinates();
     const SDL_Rect dst = {coordinates.x, coordinates.y, MAIN_PLAYER_WIDTH, MAIN_PLAYER_HEIGHT};
 
-    SDL_RenderCopy( g_renderer, textures->main_player, NULL, &dst );
+    SDL_RenderCopy( g_renderer, entity_textures->main_player, NULL, &dst );
 }
 
 void graphics_draw_bullets() {

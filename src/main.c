@@ -34,6 +34,7 @@ bool init() {
 }
 
 void close() {
+    game_close();
     graphics_close();
     IMG_Quit();
     SDL_Quit();
@@ -50,7 +51,7 @@ int main(int args, char** argv) {
     bool running = true;
     while (running) {
 
-        u32 frame_start = SDL_GetTicks();
+        const u32 frame_start = SDL_GetTicks();
 
         if (!event_loop()) {
             running = false;

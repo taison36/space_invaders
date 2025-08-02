@@ -17,7 +17,7 @@ bool event_loop() {
 
     while (SDL_PollEvent( &event ) != 0) {
 
-        if (event.type == SDL_QUIT) {
+        while  (event.type == SDL_QUIT) {
             return 0;
         }
 
@@ -31,6 +31,9 @@ bool event_loop() {
                 case SDLK_RIGHT:
                     game_main_player_start_move_right();
                     break;
+                case SDLK_SPACE:
+                    game_player_shooting_start();
+                    break;
                 default:
                     break;
             }
@@ -41,6 +44,9 @@ bool event_loop() {
                     break;
                 case SDLK_RIGHT:
                     game_main_player_stop_move_right();
+                    break;
+                case SDLK_SPACE:
+                    game_player_shooting_stop();
                     break;
                 default:
                     break;

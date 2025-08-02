@@ -15,4 +15,7 @@ bool bullets_create_new(const Coordinates main_player_coordinates);
 bool bullets_init(void);
 const Bullet_array * bullets_get_bullet_array(void);
 void bullets_close(void);
+void bullets_player_shooting_start();
+void bullets_player_shooting_stop();
+bool bullets_loop(u32 delta_time);
 #endif //BULLETS_H

@@ -8,7 +8,7 @@
 #include "../settings/defs.h"
 #include "public_types.h"
 
-bool game_update();
+bool game_update(const u32 delta_time);
 bool game_init();
 Coordinates game_get_main_player_coordinates();
 const Bullet_array * game_get_bullet_array();
@@ -22,5 +22,9 @@ const Monsters_dying *game_get_monsters_green_dying();
 const Monsters_array *game_get_monsters_green_array();
 const Monsters_alive* game_get_monsters_green_alive();
 
+void game_player_shooting_start();
+void game_player_shooting_stop();
+
+void game_destroy_dying_green_monster(const u16 monster_to_destroy_index);
 const u8 BULLET_LENGTH;
 #endif //GAME_H

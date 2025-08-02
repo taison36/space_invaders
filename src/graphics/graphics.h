@@ -13,6 +13,6 @@ extern SDL_Renderer *g_renderer;
 
 extern bool graphics_init();
 extern void graphics_close();
-extern void graphics_render();
+extern void graphics_render(u32 delta_time);
 
 #endif //INIT_H

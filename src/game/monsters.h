@@ -10,6 +10,7 @@ const Monsters_array* monsters_get_monsters_green_array(void);
 const Monsters_alive* monsters_get_monsters_green_alive(void);
 const Monsters_dying* monsters_get_monsters_green_dying(void);
 void monsters_kill_green_monster(const u16 monster_alive_index);
+void monsters_destroy_dying_green_monster(const u16 monster_to_destroy_index);
 
 bool monsters_init(void);
 void monsters_close();

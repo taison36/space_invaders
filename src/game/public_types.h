@@ -40,6 +40,8 @@ typedef struct Monsters_alive {
 typedef struct Monsters_dying {
     u16 *indexes;
     u16 *animation_frames;
+    u32 *time_since_last_frame;
+    u16 time_frame_duration;
     u16 quantity;
     u16 capacity;
 } Monsters_dying;

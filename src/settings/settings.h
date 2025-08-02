@@ -32,6 +32,8 @@
 
 #define SOURCE_PATH_GREEN_MONSTER "../resources/monsters/enemy_green.png"
 
+#define SOURCE_PATH_BACKGROUND "../resources/SpaceBg.png"
+
 
 
 #endif //WINDOW_SETTINGS_H

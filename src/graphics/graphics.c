@@ -12,6 +12,7 @@ typedef struct Entity_textures{
     SDL_Texture* monster_green;
     SDL_Texture* monster_red;
     SDL_Texture* monster_yellow;
+    SDL_Texture* background;
 } Entity_textures;
 
 typedef struct Explosion_textures {
@@ -40,14 +41,15 @@ Explosion_textures *explosion_textures;
 void graphics_draw_background(void);
 void graphics_draw_player(void);
 void graphics_draw_bullets(void);
-void graphics_draw_monsters_green();
+void graphics_draw_monsters_green(u32 delta_time);
 
-void graphics_render() {
+void graphics_render(const u32 delta_time) {
+
     graphics_draw_background();
 
     graphics_draw_player();
 
-    graphics_draw_monsters_green();
+    graphics_draw_monsters_green(delta_time);
 
     graphics_draw_bullets();
 
@@ -65,15 +67,31 @@ void graphics_draw_alive_monsters_green() {
     }
 }
 
-void graphics_draw_dying_monsters_green() {
-    const Monsters_array *monsters_green_array = game_get_monsters_green_array();
-    const Monsters_dying *monsters_green_dying = game_get_monsters_green_dying();
+void graphics_draw_dying_monsters_green(const u32 delta_time) {
+    const Monsters_array *m_g_array = game_get_monsters_green_array();
+    const Monsters_dying *m_g_dying = game_get_monsters_green_dying();
 
+    for (i32 i = 0; i < m_g_dying->quantity; i++) {
+       if (m_g_dying->animation_frames[i] >= explosion_textures->quantity) {
+           game_destroy_dying_green_monster(i);
+           i--; // because we need to recheck the monsters, that got switched to the position of the old one
+       }else {
+           m_g_dying->time_since_last_frame[i] += delta_time;
+           while (m_g_dying->time_since_last_frame[i] >= m_g_dying->time_frame_duration) {
+               m_g_dying->time_since_last_frame[i] -= m_g_dying->time_frame_duration;
+               m_g_dying->animation_frames[i]++;
+           }
+           const SDL_Rect dst = {(i32) m_g_array->monsters[m_g_dying->indexes[i]].coordinates.x, (i32) m_g_array->monsters[m_g_dying->indexes[i]].coordinates.y,
+           MONSTERS_WIDTH,
+           MONSTERS_HEIGHT};
+           SDL_RenderCopy(g_renderer, explosion_textures->textures[m_g_dying->animation_frames[i]], NULL, &dst);
+       }
+    }
 }
 
-void graphics_draw_monsters_green() {
+void graphics_draw_monsters_green(const u32 delta_time) {
     graphics_draw_alive_monsters_green();
-    graphics_draw_dying_monsters_green();
+    graphics_draw_dying_monsters_green(delta_time);
 }
 
 bool graphics_load_explosion_textures(){
@@ -152,6 +170,22 @@ bool graphics_create_textures() {
         goto error;
     }
 
+    SDL_Surface *temp_surface_background = IMG_Load(SOURCE_PATH_BACKGROUND);
+    if (temp_surface_background == NULL) {
+        fprintf(stderr, "ERROR: couldn't open SOURCE_PATH_BACKGROUND, %s\n", IMG_GetError());
+        goto error;
+    }
+    SDL_SetSurfaceBlendMode(temp_surface_background, SDL_BLENDMODE_BLEND);
+    SDL_SetSurfaceAlphaMod(temp_surface_background, 50);
+
+
+    entity_textures->background = SDL_CreateTextureFromSurface(g_renderer, temp_surface_background);
+    SDL_FreeSurface(temp_surface_background);
+    if (entity_textures->background == NULL) {
+        fprintf(stderr, "ERROR: couldn't create texture from background surface, %s\n", IMG_GetError());
+        goto error;
+    }
+
     return true;
 
     error:
@@ -161,6 +195,9 @@ bool graphics_create_textures() {
             }
             if (entity_textures->monster_green != NULL) {
                 SDL_DestroyTexture(entity_textures->monster_green);
+            }
+            if (entity_textures->background != NULL) {
+                SDL_DestroyTexture(entity_textures->background);
             }
             free(entity_textures);
             entity_textures = NULL;
@@ -228,18 +265,19 @@ bool graphics_init() {
 void graphics_draw_background() {
     SDL_SetRenderDrawColor(g_renderer, 0,0,0,255);
     SDL_RenderClear(g_renderer);
+    SDL_RenderCopy(g_renderer, entity_textures->background, NULL, NULL);
 }
 
 void graphics_draw_player() {
     const Coordinates coordinates = game_get_main_player_coordinates();
-    const SDL_Rect dst = {coordinates.x, coordinates.y, MAIN_PLAYER_WIDTH, MAIN_PLAYER_HEIGHT};
+    const SDL_Rect dst = {(i32) coordinates.x, (i32) coordinates.y, MAIN_PLAYER_WIDTH, MAIN_PLAYER_HEIGHT};
 
     SDL_RenderCopy( g_renderer, entity_textures->main_player, NULL, &dst );
 }
 
 void graphics_draw_bullets() {
     const Bullet_array *bullet_array = game_get_bullet_array();
-    SDL_SetRenderDrawColor(g_renderer, 255,100,100,255);
+    SDL_SetRenderDrawColor(g_renderer, 255,255,255,255);
 
     for (u32 i = 0; i<bullet_array->quantity; i++) {
         if (bullet_array->bullets[i].coordinates.y > 0) {

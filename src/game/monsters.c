@@ -51,6 +51,7 @@ bool monsters_green_init() {
 
 
     monsters_green_dying= malloc(sizeof(Monsters_dying));
+    monsters_green_dying->time_frame_duration = 40;
     monsters_green_dying->capacity = 15;
     monsters_green_dying->quantity = 0;
     monsters_green_dying->indexes= malloc(sizeof(u16) * monsters_green_dying->capacity);
@@ -64,15 +65,32 @@ bool monsters_green_init() {
         return false;
     }
 
+    monsters_green_dying->time_since_last_frame = malloc(sizeof(u32) * monsters_green_dying->capacity);
+    if (monsters_green_dying->time_since_last_frame == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_green_dying->time_rendered_frame\n");
+        return false;
+    }
+
+
     monsters_green_generate();
 
     return true;
 }
 
 void monsters_kill_green_monster(const u16 monster_alive_index) {
-    monsters_green_dying->indexes[monsters_green_dying->quantity++] = monsters_green_alive->indexes[monster_alive_index];
+    assert(monsters_green_alive->quantity < monsters_green_alive->capacity); // asserting this because monsters are never reallocated
+    monsters_green_dying->indexes[monsters_green_dying->quantity] = monsters_green_alive->indexes[monster_alive_index];
+    monsters_green_dying->time_since_last_frame[monsters_green_dying->quantity] = 0;
+    monsters_green_dying->animation_frames[monsters_green_dying->quantity++] = 0;
     monsters_green_alive->indexes[monster_alive_index] = monsters_green_alive->indexes[monsters_green_alive->quantity-1];
     monsters_green_alive->quantity--;
+}
+
+void monsters_destroy_dying_green_monster(const u16 monster_to_destroy_index) {
+    monsters_green_dying->indexes[monster_to_destroy_index] = monsters_green_dying->indexes[monsters_green_dying->quantity-1];
+    monsters_green_dying->animation_frames[monster_to_destroy_index] = monsters_green_dying->animation_frames[monsters_green_dying->quantity-1];
+    monsters_green_dying->time_since_last_frame[monster_to_destroy_index] = monsters_green_dying->time_since_last_frame[monsters_green_dying->quantity-1];
+    monsters_green_dying->quantity--;
 }
 
 bool monsters_init() {

@@ -3,8 +3,7 @@
 #include "events/events.h"
 #include "game/game.h"
 
-const int TARGET_FPS = 60;
-const int FRAME_DELAY = 1000 / TARGET_FPS;
+u32 last_frame_time = 0;
 
 bool init() {
     bool success = true;
@@ -50,25 +49,21 @@ int main(int args, char** argv) {
 
     bool running = true;
     while (running) {
-
-        const u32 frame_start = SDL_GetTicks();
+        const u32 current_time = SDL_GetTicks();
+        const u32 delta_time = current_time - last_frame_time;
+        last_frame_time = current_time;
 
         if (!event_loop()) {
             running = false;
         }
 
-        if (!game_update()) {
-            running = false;
+        if (!game_update(delta_time)) {
+            close();
+            exit(1);
         };
 
-        graphics_render();
-
-
-        const u32 frame_time = SDL_GetTicks() - frame_start;
-
-        if (frame_time < FRAME_DELAY) {
-            SDL_Delay(FRAME_DELAY - frame_time);
-        }
+        SDL_Delay(8);
+        graphics_render(delta_time);
     }
     close();
     return 0;

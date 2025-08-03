@@ -39,34 +39,7 @@ i32 bullets_check_collision(const Bullet bullet, const Monsters_array *monsters_
     return -1;
 }
 
-void bullets_g_monsters_movement_and_collision_check(const u32 delta_time, const Monsters_array *monsters_array,const Monsters_alive *monsters_alive, const Monsters_dying *monsters_dying){
-    const f64 distance = delta_time * BULLET_SPEED;
-
-    // i32 hit = -1;
-    for (u32 i = 0; i < bullets_player_array->quantity; i++) {
-        bullets_player_array->bullets[i].coordinates.y += distance;
-        // if ((hit = bullets_check_collision(bullets_player_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
-        //     // call monster api
-        //     monsters_kill_green_monster(hit);
-        // }
-    }
-}
-
-void bullets_p_movement_and_collision_check(const u32 delta_time, const Monsters_array *monsters_array, const Monsters_alive *monsters_alive){
-    printf("delta time %f \n", delta_time);
-    const f64 distance = delta_time * BULLET_SPEED;
-    printf("distance %f \n", distance);
-
-    i32 hit = -1;
-    for (u32 i = 0; i < bullets_player_array->quantity; i++) {
-        bullets_player_array->bullets[i].coordinates.y -= distance;
-        if ((hit = bullets_check_collision(bullets_player_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
-            monsters_kill_green_monster(hit);
-        }
-    }
-}
-
-bool bullets_monsters_array_add(Bullet_array *bullets_array, const i32 x, const i32 y) {
+bool bullets_monsters_array_add(Bullet_array *bullets_array, const f32 x, const f32 y) {
     const Bullet new_bullet = {
         x + (MAIN_PLAYER_WIDTH / 2),
         y
@@ -93,7 +66,61 @@ bool bullets_monsters_array_add(Bullet_array *bullets_array, const i32 x, const 
     return true;
 }
 
-bool bullets_player_array_add(Bullet_array *bullets_array, const i32 x, const i32 y) {
+bool bullets_g_monsters_shoot(const u32 delta_time, const Monsters_alive *m_alive, const Monsters_array *m_array) {
+    for (u32 i = 0; i < m_alive->quantity; i++) {
+        m_alive->time_since_last_shoot[i] += delta_time;
+        while (m_alive->time_since_last_shoot[i] >= m_alive->time_shoot_duration) {
+            m_alive->time_since_last_shoot[i] -= m_alive->time_shoot_duration;
+            // only 20% chance of the monster shoot
+            if (arc4random_uniform(100) <= 10) {
+                if (!bullets_monsters_array_add(bullets_g_monster_array, (i32) m_array->monsters[m_alive->indexes[i]].coordinates.x, (i32) m_array->monsters[m_alive->indexes[i]].coordinates.y)) {
+                    fprintf(stderr, "ERROR: failed adding the new bullets of shooting green monster\n");
+                    return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+void bullets_g_monsters_movement_and_collision_check(const u32 delta_time, const Monsters_array *monsters_array,const Monsters_alive *monsters_alive){
+    const f64 distance = delta_time * BULLET_SPEED;
+
+    i32 hit = -1;
+    for (u32 i = 0; i < bullets_g_monster_array->quantity; i++) {
+        bullets_g_monster_array->bullets[i].coordinates.y += distance;
+        //TODO need to check collision with the main player, not with the monsters
+        //if ((hit = bullets_check_collision(bullets_g_monster_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
+             //monsters_kill_green_monster(hit);
+         //}
+    }
+}
+
+void bullets_p_movement_and_collision_check(const u32 delta_time, const Monsters_array *monsters_array, const Monsters_alive *monsters_alive){
+    const f64 distance = delta_time * BULLET_SPEED;
+
+    i32 hit = -1;
+    for (u32 i = 0; i < bullets_player_array->quantity; i++) {
+        bullets_player_array->bullets[i].coordinates.y -= distance;
+        if ((hit = bullets_check_collision(bullets_player_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
+            monsters_kill_green_monster(hit);
+        }
+    }
+}
+
+void bullets_array_clean(Bullet_array *bullets_array) {
+    u32 j = 0;
+    for (u32 i = 0; i < bullets_array->quantity; i++) {
+        const f32 y = bullets_array->bullets[i].coordinates.y;
+        if (y > 0 && y < WINDOW_HEIGHT) {
+            bullets_array->bullets[j++] = bullets_array->bullets[i];
+        }
+    }
+    bullets_array->quantity = j;
+}
+
+bool bullets_player_array_add(Bullet_array *bullets_array, const f32 x, const f32 y) {
     // If I want to delete a bullet, then all others bullets must be moved in the array. So the Solution is to change the data structure. I don't move "deleted" bullets. Just overwrite them.
     const Bullet new_bullet = {
         x + (MAIN_PLAYER_WIDTH / 2),
@@ -128,7 +155,7 @@ bool bullets_player_shoot(const Coordinates main_player_coordinates, const u32 d
 
         state_p_bullet_creation.time_since_last_creation -= state_p_bullet_creation.time_creation_delay;
 
-        if (!bullets_player_array_add(bullets_player_array ,(i32) main_player_coordinates.x, (i32) main_player_coordinates.y)) {
+        if (!bullets_player_array_add(bullets_player_array ,main_player_coordinates.x, main_player_coordinates.y)) {
             fprintf(stderr, "ERROR: failed adding the new bullets of shooting player\n");
             return false;
         }
@@ -138,28 +165,14 @@ bool bullets_player_shoot(const Coordinates main_player_coordinates, const u32 d
 }
 
 
-bool bullets_g_monsters_shoot(const u32 delta_time, const Monsters_alive *m_alive, const Monsters_array *m_array) {
-    for (u32 i = 0; i < m_alive->quantity; i++) {
-        m_alive->time_since_last_shoot[i] += delta_time;
-        while (m_alive->time_since_last_shoot[i] >= m_alive->time_shoot_duration) {
-            m_alive->time_since_last_shoot[i] -= m_alive->time_shoot_duration;
-            // only 20% chance of the monster shoot
-            if (arc4random_uniform(100) <= 20) {
-                if (!bullets_monsters_array_add(bullets_g_monster_array, (i32) m_array->monsters[m_alive->indexes[i]].coordinates.x, (i32) m_array->monsters[m_alive->indexes[i]].coordinates.y)) {
-                    fprintf(stderr, "ERROR: failed adding the new bullets of shooting green monster\n");
-                    return false;
-                }
-            }
-        }
-    }
 
-    return true;
-}
-
-const Bullet_array * bullets_get_bullet_array() {
+const Bullet_array * bullets_get_player_bullet_array() {
     return bullets_player_array;
 }
 
+const Bullet_array * bullets_get_g_monster_bullet_array() {
+    return bullets_g_monster_array;
+}
 
 bool bullets_loop(const u32 delta_time) {
     switch (player_shooting_state) {
@@ -171,17 +184,19 @@ bool bullets_loop(const u32 delta_time) {
         case NOT_SHOOTING:
             break;
     }
-    bullets_p_movement_and_collision_check(delta_time,
-        monsters_get_monsters_green_array(),
-        monsters_get_monsters_green_alive());
+    bullets_p_movement_and_collision_check(delta_time,monsters_get_monsters_green_array(),monsters_get_monsters_green_alive());
+    bullets_array_clean(bullets_player_array);
 
-    // bullets_g_monsters_shoot(delta_time, monsters_get_monsters_green_alive(), monsters_get_monsters_green_array());
+    bullets_g_monsters_shoot(delta_time, monsters_get_monsters_green_alive(), monsters_get_monsters_green_array());
+    bullets_g_monsters_movement_and_collision_check(delta_time, monsters_get_monsters_green_array() ,monsters_get_monsters_green_alive());
+    bullets_array_clean(bullets_g_monster_array);
 
     return true;
 }
 
 void bullets_player_shooting_start() {
     player_shooting_state = SHOOTING;
+    state_p_bullet_creation.time_since_last_creation = state_p_bullet_creation.time_creation_delay;
 }
 
 void bullets_player_shooting_stop() {

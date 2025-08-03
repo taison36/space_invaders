@@ -45,7 +45,7 @@ bool monsters_green_init() {
 
     monsters_green_alive->capacity = 15;
     monsters_green_alive->quantity = 0;
-    monsters_green_alive->time_shoot_duration = BULLET_CREATION_INTERVAL;
+    monsters_green_alive->time_shoot_duration = BULLET_CREATION_INTERVAL * 1.5;
     monsters_green_alive->indexes= malloc(sizeof(u16) * monsters_green_alive->capacity);
     if (monsters_green_alive->indexes == NULL) {
         fprintf(stderr, "ERROR: couldn't malloc to monsters_green_alive->indexes\n");

@@ -63,8 +63,12 @@ void game_main_player_stop_move_right() {
     main_player_stop_move_right();
 }
 
-const Bullet_array * game_get_bullet_array() {
-    return bullets_get_bullet_array();
+const Bullet_array * game_get_player_bullets_array() {
+    return bullets_get_player_bullet_array();
+}
+
+const Bullet_array * game_get_g_monster_bullets_array() {
+    return bullets_get_g_monster_bullet_array();
 }
 
 const Monsters_array* game_get_monsters_green_array() {

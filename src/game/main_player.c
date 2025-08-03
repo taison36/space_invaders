@@ -57,15 +57,12 @@ void main_player_perform_moving_left() {
     const f64 delta_time = (current_time - movement_last_frame_time_left) / 1000.0;
     movement_last_frame_time_left = current_time;
 
-    printf("delta time player moving %f \n", delta_time);
     speed += delta_time * MAIN_PLAYER_ACCELERATION * 0.5f;
     const f64 distance = speed * delta_time;
     speed += delta_time * MAIN_PLAYER_ACCELERATION * 0.5f;
 
     main_player->coordinates.x -= distance;
     if (main_player->coordinates.x < 0) main_player->coordinates.x = 0;
-
-    printf("Δt: %f, v: %.4f, d: %.4f \n", delta_time, distance, distance);
 }
 
 

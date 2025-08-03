@@ -11,7 +11,11 @@
 bool game_update(u32 delta_time);
 bool game_init();
 Coordinates game_get_main_player_coordinates();
-const Bullet_array * game_get_bullet_array();
+
+const Bullet_array * game_get_player_bullets_array();
+
+const Bullet_array * game_get_g_monster_bullets_array();
+
 void game_main_player_start_move_left();
 void game_main_player_stop_move_left();
 void game_main_player_start_move_right();

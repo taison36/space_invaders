@@ -1,4 +1,5 @@
 #include "monsters.h"
+#include "bullets.h"
 
 Monsters_array *monsters_green_array = NULL;
 Monsters_alive *monsters_green_alive = NULL;
@@ -43,9 +44,15 @@ bool monsters_green_init() {
 
     monsters_green_alive->capacity = 15;
     monsters_green_alive->quantity = 0;
+    monsters_green_alive->time_shoot_duration = BULLET_CREATION_INTERVAL;
     monsters_green_alive->indexes= malloc(sizeof(u16) * monsters_green_alive->capacity);
     if (monsters_green_alive->indexes == NULL) {
         fprintf(stderr, "ERROR: couldn't malloc to monsters_green_alive->indexes\n");
+        return false;
+    }
+    monsters_green_alive->time_since_last_shoot = malloc(sizeof(u32) * monsters_green_alive->capacity);
+    if (monsters_green_alive->time_since_last_shoot == NULL) {
+        fprintf(stderr, "ERROR: couldn't malloc to monsters_green_alive->time_since_last_shoot\n");
         return false;
     }
 
@@ -82,7 +89,9 @@ void monsters_kill_green_monster(const u16 monster_alive_index) {
     monsters_green_dying->indexes[monsters_green_dying->quantity] = monsters_green_alive->indexes[monster_alive_index];
     monsters_green_dying->time_since_last_frame[monsters_green_dying->quantity] = 0;
     monsters_green_dying->animation_frames[monsters_green_dying->quantity++] = 0;
+
     monsters_green_alive->indexes[monster_alive_index] = monsters_green_alive->indexes[monsters_green_alive->quantity-1];
+    monsters_green_alive->time_since_last_shoot[monster_alive_index] = monsters_green_alive->time_since_last_shoot[monsters_green_alive->quantity-1];
     monsters_green_alive->quantity--;
 }
 

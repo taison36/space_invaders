@@ -281,8 +281,8 @@ void graphics_draw_bullets() {
 
     for (u32 i = 0; i<bullet_array->quantity; i++) {
         if (bullet_array->bullets[i].coordinates.y > 0) {
-            SDL_RenderDrawLine(g_renderer, bullet_array->bullets[i].coordinates.x, bullet_array->bullets[i].coordinates.y,
-                bullet_array->bullets[i].coordinates.x , bullet_array->bullets[i].coordinates.y - BULLET_LENGTH);
+            SDL_RenderDrawLine(g_renderer, (i32) bullet_array->bullets[i].coordinates.x, (i32)bullet_array->bullets[i].coordinates.y,
+               (i32) bullet_array->bullets[i].coordinates.x , ((i32) bullet_array->bullets[i].coordinates.y) - BULLET_LENGTH);
         }
     }
 }

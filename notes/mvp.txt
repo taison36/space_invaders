@@ -11,3 +11,4 @@
 7. добавить старт меню
 
 стрельба по кнопке и стрельба монстров
+- //TODO make rendering of green monster bullets

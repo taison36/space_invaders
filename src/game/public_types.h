@@ -7,8 +7,8 @@
 #include "../settings/defs.h"
 
 typedef struct Coordinates {
-    f64 x;
-    f64 y;
+    f32 x;
+    f32 y;
 } Coordinates;
 
 typedef struct Bullet {
@@ -17,8 +17,8 @@ typedef struct Bullet {
 
 typedef struct Bullet_array {
     Bullet *bullets;
-    u32 quantity;
-    u32 capacity;
+    u16 quantity;
+    u16 capacity;
 } Bullet_array;
 
 typedef struct Monster {

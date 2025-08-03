@@ -275,8 +275,8 @@ void graphics_draw_player() {
     SDL_RenderCopy( g_renderer, entity_textures->main_player, NULL, &dst );
 }
 
-void graphics_draw_bullets() {
-    const Bullet_array *bullet_array = game_get_bullet_array();
+void graphics_draw_player_bullets() {
+    const Bullet_array *bullet_array = game_get_player_bullets_array();
     SDL_SetRenderDrawColor(g_renderer, 255,255,255,255);
 
     for (u32 i = 0; i<bullet_array->quantity; i++) {
@@ -285,4 +285,21 @@ void graphics_draw_bullets() {
                (i32) bullet_array->bullets[i].coordinates.x , ((i32) bullet_array->bullets[i].coordinates.y) - BULLET_LENGTH);
         }
     }
+}
+
+void graphics_draw_g_monster_bullets() {
+    const Bullet_array *bullet_array = game_get_g_monster_bullets_array();
+    SDL_SetRenderDrawColor(g_renderer, 255,255,255,255);
+
+    for (u32 i = 0; i<bullet_array->quantity; i++) {
+        if (bullet_array->bullets[i].coordinates.y > 0) {
+            SDL_RenderDrawLine(g_renderer, (i32) bullet_array->bullets[i].coordinates.x, (i32)bullet_array->bullets[i].coordinates.y,
+               (i32) bullet_array->bullets[i].coordinates.x , ((i32) bullet_array->bullets[i].coordinates.y) + BULLET_LENGTH);
+        }
+    }
+}
+
+void graphics_draw_bullets() {
+    graphics_draw_player_bullets();
+    graphics_draw_g_monster_bullets();
 }

@@ -1,8 +1,9 @@
 #include "bullets.h"
 #include "main_player.h"
+#include "monsters.h"
 #include <stdlib.h>
 
-#define BULLET_SPEED 15
+#define BULLET_SPEED 0.4
 
 typedef enum SHOOTING_STATE{
     SHOOTING,
@@ -10,7 +11,7 @@ typedef enum SHOOTING_STATE{
 }SHOOTING_STATE;
 
 typedef struct State_bullet_creation {
-   u32 time_since_last_creation;
+   f64 time_since_last_creation;
    u32 time_creation_delay;
 }State_bullet_creation;
 
@@ -52,18 +53,15 @@ void bullets_g_monsters_movement_and_collision_check(const u32 delta_time, const
 }
 
 void bullets_p_movement_and_collision_check(const u32 delta_time, const Monsters_array *monsters_array, const Monsters_alive *monsters_alive){
+    printf("delta time %f \n", delta_time);
     const f64 distance = delta_time * BULLET_SPEED;
+    printf("distance %f \n", distance);
 
     i32 hit = -1;
     for (u32 i = 0; i < bullets_player_array->quantity; i++) {
-        bullets_player_array->time_since_last_movement[i] += delta_time;
-        while (bullets_player_array->time_since_last_movement[i] >= bullets_player_array->time_frame_duration) {
-            bullets_player_array->time_since_last_movement[i] -= bullets_player_array->time_frame_duration;
-
-            bullets_player_array->bullets[i].coordinates.y -= distance;
-            if ((hit = bullets_check_collision(bullets_player_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
-                monsters_kill_green_monster(hit);
-            }
+        bullets_player_array->bullets[i].coordinates.y -= distance;
+        if ((hit = bullets_check_collision(bullets_player_array->bullets[i], monsters_array, monsters_alive)) >= 0) {
+            monsters_kill_green_monster(hit);
         }
     }
 }
@@ -105,7 +103,6 @@ bool bullets_player_array_add(Bullet_array *bullets_array, const i32 x, const i3
     for (u32 i = 0; i < bullets_array->quantity; i++) {
         if (bullets_array->bullets[i].coordinates.y <= 0) {
             bullets_array->bullets[i] = new_bullet;
-            bullets_array->time_since_last_movement[i] = 0;
             return true;
         }
     }
@@ -120,7 +117,6 @@ bool bullets_player_array_add(Bullet_array *bullets_array, const i32 x, const i3
         bullets_array->bullets = temp;
     }
 
-    bullets_array->time_since_last_movement[bullets_array->quantity] = 0;
     bullets_array->bullets[bullets_array->quantity++] = new_bullet;
     return true;
 }
@@ -164,73 +160,6 @@ const Bullet_array * bullets_get_bullet_array() {
     return bullets_player_array;
 }
 
-bool bullets_init() {
-    bullets_player_array = malloc(sizeof(Bullet_array));
-    if (bullets_player_array == NULL) {
-        fprintf(stderr, "ERROR: could not malloc bullet_array\n");
-        goto error;
-    }
-
-    bullets_player_array->quantity = 0;
-    bullets_player_array->capacity = 20;
-    bullets_player_array->time_frame_duration = BULLET_MOVEMENT_INTERVAL;
-    bullets_player_array->bullets = malloc(sizeof(Bullet) * bullets_player_array->capacity);
-    if (bullets_player_array->bullets == NULL) {
-        fprintf(stderr, "ERROR: could not malloc bullet_array->bullets\n");
-        goto error;
-    }
-    bullets_player_array->time_since_last_movement = malloc(sizeof(Bullet) * bullets_player_array->capacity);
-    if (bullets_player_array->time_since_last_movement == NULL) {
-        fprintf(stderr, "ERROR: could not malloc bullet_array->time_since_last_movement\n");
-        goto error;
-    }
-
-    bullets_g_monster_array = malloc(sizeof(Bullet_array));
-    if (bullets_g_monster_array == NULL) {
-        fprintf(stderr, "ERROR: could not malloc bullets_g_monster_array\n");
-        goto error;
-    }
-
-    bullets_g_monster_array->quantity = 0;
-    bullets_g_monster_array->capacity = 20;
-    bullets_g_monster_array->time_frame_duration = BULLET_MOVEMENT_INTERVAL;
-    bullets_g_monster_array->bullets = malloc(sizeof(Bullet) * bullets_g_monster_array->capacity);
-    if (bullets_g_monster_array->bullets == NULL) {
-        fprintf(stderr, "ERROR: could not malloc bullets_g_monster_array->bullets\n");
-        goto error;
-    }
-
-     bullets_g_monster_array->time_since_last_movement = malloc(sizeof(Bullet) * bullets_g_monster_array->capacity);
-    if (bullets_g_monster_array->time_since_last_movement == NULL) {
-        fprintf(stderr, "ERROR: could not malloc bullets_g_monster_array->time_since_last_movement\n");
-        goto error;
-    }
-
-    return true;
-
-    error:
-    if (bullets_player_array) {
-        if (bullets_player_array->bullets) {
-            free(bullets_player_array->bullets);
-        }
-        if (bullets_player_array->time_since_last_movement) {
-            free(bullets_player_array->time_since_last_movement);
-        }
-        free(bullets_player_array);
-        bullets_player_array = NULL;
-        }
-    if (bullets_g_monster_array) {
-        if (bullets_g_monster_array->bullets) {
-            free(bullets_g_monster_array->bullets);
-        }
-        if (bullets_g_monster_array->time_since_last_movement) {
-            free(bullets_g_monster_array->time_since_last_movement);
-        }
-        free(bullets_g_monster_array);
-        bullets_g_monster_array = NULL;
-    }
-    return false;
-}
 
 bool bullets_loop(const u32 delta_time) {
     switch (player_shooting_state) {
@@ -266,4 +195,53 @@ void bullets_close() {
         }
         free(bullets_player_array);
     }
+}
+
+bool bullets_init() {
+    bullets_player_array = malloc(sizeof(Bullet_array));
+    if (bullets_player_array == NULL) {
+        fprintf(stderr, "ERROR: could not malloc bullet_array\n");
+        goto error;
+    }
+
+    bullets_player_array->quantity = 0;
+    bullets_player_array->capacity = 20;
+    bullets_player_array->bullets = malloc(sizeof(Bullet) * bullets_player_array->capacity);
+    if (bullets_player_array->bullets == NULL) {
+        fprintf(stderr, "ERROR: could not malloc bullet_array->bullets\n");
+        goto error;
+    }
+
+    bullets_g_monster_array = malloc(sizeof(Bullet_array));
+    if (bullets_g_monster_array == NULL) {
+        fprintf(stderr, "ERROR: could not malloc bullets_g_monster_array\n");
+        goto error;
+    }
+
+    bullets_g_monster_array->quantity = 0;
+    bullets_g_monster_array->capacity = 20;
+    bullets_g_monster_array->bullets = malloc(sizeof(Bullet) * bullets_g_monster_array->capacity);
+    if (bullets_g_monster_array->bullets == NULL) {
+        fprintf(stderr, "ERROR: could not malloc bullets_g_monster_array->bullets\n");
+        goto error;
+    }
+
+    return true;
+
+    error:
+    if (bullets_player_array) {
+        if (bullets_player_array->bullets) {
+            free(bullets_player_array->bullets);
+        }
+        free(bullets_player_array);
+        bullets_player_array = NULL;
+    }
+    if (bullets_g_monster_array) {
+        if (bullets_g_monster_array->bullets) {
+            free(bullets_g_monster_array->bullets);
+        }
+        free(bullets_g_monster_array);
+        bullets_g_monster_array = NULL;
+    }
+    return false;
 }

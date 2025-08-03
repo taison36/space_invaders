@@ -17,8 +17,6 @@ typedef struct Bullet {
 
 typedef struct Bullet_array {
     Bullet *bullets;
-    u32 *time_since_last_movement;
-    u16 time_frame_duration;
     u32 quantity;
     u32 capacity;
 } Bullet_array;

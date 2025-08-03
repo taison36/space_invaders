@@ -1,6 +1,7 @@
 #include "monsters.h"
 #include "bullets.h"
 
+#define DYING_MONSTER_TIME_FRAME_DURATION 40
 Monsters_array *monsters_green_array = NULL;
 Monsters_alive *monsters_green_alive = NULL;
 Monsters_dying *monsters_green_dying = NULL;
@@ -58,7 +59,7 @@ bool monsters_green_init() {
 
 
     monsters_green_dying= malloc(sizeof(Monsters_dying));
-    monsters_green_dying->time_frame_duration = 40;
+    monsters_green_dying->time_frame_duration = DYING_MONSTER_TIME_FRAME_DURATION;
     monsters_green_dying->capacity = 15;
     monsters_green_dying->quantity = 0;
     monsters_green_dying->indexes= malloc(sizeof(u16) * monsters_green_dying->capacity);

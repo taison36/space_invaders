@@ -8,7 +8,7 @@
 #include "../settings/defs.h"
 #include "public_types.h"
 
-bool game_update(const u32 delta_time);
+bool game_update(u32 delta_time);
 bool game_init();
 Coordinates game_get_main_player_coordinates();
 const Bullet_array * game_get_bullet_array();

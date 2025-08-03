@@ -46,7 +46,7 @@ int main(int args, char** argv) {
         exit(1);
     }
 
-
+    last_frame_time = SDL_GetTicks();
     bool running = true;
     while (running) {
         const u32 current_time = SDL_GetTicks();

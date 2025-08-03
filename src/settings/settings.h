@@ -27,13 +27,12 @@
 #define MONSTERS_HEIGHT 50
 
 #define MONSTERS_Y_PADDING 23
+
 //Monster green setting
 #define MONSTERS_GREEN_Y 200
 
 #define SOURCE_PATH_GREEN_MONSTER "../resources/monsters/enemy_green.png"
 
 #define SOURCE_PATH_BACKGROUND "../resources/SpaceBg.png"
-
-
 
 #endif //WINDOW_SETTINGS_H
